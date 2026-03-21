@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saúde & Performance - Calculadora</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'v-principal': '#00C853', // O mesmo verde da sua outra calculadora
+                        'f-principal': '#0F1115',
+                        'f-secundario': '#1C1F26',
+                        'c-texto': '#B0B0B0',
+                        'c-escuro': '#2A2E36',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-f-principal text-white p-4 md:p-8 font-sans min-h-screen">
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[380px,1fr] gap-8">
+        
+        <aside class="bg-f-secundario p-8 rounded-[2rem] border border-c-escuro shadow-2xl space-y-6 self-start">
+            <div class="flex items-center gap-3 border-b border-c-escuro pb-4">
+                <span class="text-2xl">⚖️</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tighter italic">Dados Físicos</h2>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Peso (kg)</label>
+                        <input type="number" id="peso" value="80" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl text-v-principal font-black text-xl outline-none" oninput="calcularSaude()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Altura (cm)</label>
+                        <input type="number" id="altura" value="180" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold text-xl outline-none" oninput="calcularSaude()">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Idade</label>
+                    <input type="number" id="idade" value="30" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold text-xl outline-none" oninput="calcularSaude()">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Sexo</label>
+                    <select id="sexo" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold outline-none" onchange="calcularSaude()">
+                        <option value="masculino">Masculino</option>
+                        <option value="feminino">Feminino</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Nível de Atividade</label>
+                    <select id="atividade" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold outline-none text-sm" onchange="calcularSaude()">
+                        <option value="1.2">Sedentário (Pouco ou nenhum exercício)</option>
+                        <option value="1.375">Leve (Exercício 1-3 dias/semana)</option>
+                        <option value="1.55">Moderado (Exercício 3-5 dias/semana)</option>
+                        <option value="1.725">Intenso (Exercício 6-7 dias/semana)</option>
+                        <option value="1.9">Atleta (Treino pesado 2x ao dia)</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <main class="space-y-6">
+            <div class="bg-f-secundario p-8 rounded-[2rem] border-l-4 border-v-principal border border-c-escuro shadow-xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-black italic tracking-tighter">ÍNDICE DE MASSA CORPORAL (IMC)</h3>
+                    <span id="status-imc" class="text-[10px] font-black bg-v-principal text-black px-4 py-1 rounded-full tracking-widest uppercase">Normal</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-f-principal/50 p-6 rounded-2xl border border-c-escuro text-center">
+                        <p id="valor-imc" class="text-6xl font-black text-v-principal tracking-tighter">24.7</p>
+                        <p class="text-[10px] font-bold text-c-texto uppercase mt-2 tracking-widest">Seu IMC Atual</p>
+                    </div>
+                    <div class="flex flex-col justify-center text-sm text-c-texto space-y-2 italic">
+                        <p>● Menos de 18.5: Abaixo do peso</p>
+                        <p class="text-white font-bold">● 18.5 a 24.9: Peso Normal</p>
+                        <p>● 25 a 29.9: Sobrepeso</p>
+                        <p>● 30 ou mais: Obesidade</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-f-secundario p-8 rounded-[2rem] border-l-4 border-blue-500 border border-c-escuro shadow-xl">
+                <h3 class="text-2xl font-black italic tracking-tighter mb-6 uppercase">Gasto Energético Diário</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-f-principal/50 p-6 rounded-2xl border border-c-escuro">
+                        <p class="text-[10px] font-bold text-c-texto uppercase mb-1 tracking-widest">Manutenção de Peso (TDEE)</p>
+                        <p id="calorias-manter" class="text-4xl font-black text-blue-500 tracking-tighter">2.500 kcal</p>
+                    </div>
+                    <div class="bg-f-principal/50 p-6 rounded-2xl border border-c-escuro">
+                        <p class="text-[10px] font-bold text-c-texto uppercase mb-1 tracking-widest">Taxa Metabólica Basal (BMR)</p>
+                        <p id="calorias-basal" class="text-4xl font-black text-white tracking-tighter">1.800 kcal</p>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-f-principal/30 rounded-xl border border-dashed border-c-escuro text-center">
+                    <p class="text-sm italic text-c-texto">
+                        Para <span class="text-v-principal font-bold italic">emagrecer</span>, consuma cerca de <span id="calorias-perder" class="text-white font-black underline">2.000 kcal</span> por dia.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function calcularSaude() {
+            const peso = parseFloat(document.getElementById('peso').value) || 0;
+            const alturaCm = parseFloat(document.getElementById('altura').value) || 0;
+            const alturaM = alturaCm / 100;
+            const idade = parseInt(document.getElementById('idade').value) || 0;
+            const sexo = document.getElementById('sexo').value;
+            const atividade = parseFloat(document.getElementById('atividade').value);
+
+            if (peso <= 0 || alturaCm <= 0) return;
+
+            // IMC
+            const imc = peso / (alturaM * alturaM);
+            document.getElementById('valor-imc').innerText = imc.toFixed(1);
+
+            let status = "";
+            let corStatus = "#00C853";
+            if (imc < 18.5) { status = "Abaixo do Peso"; corStatus = "#fbbf24"; }
+            else if (imc < 25) { status = "Normal"; corStatus = "#00C853"; }
+            else if (imc < 30) { status = "Sobrepeso"; corStatus = "#fbbf24"; }
+            else { status = "Obesidade"; corStatus = "#f87171"; }
+
+            const elStatus = document.getElementById('status-imc');
+            elStatus.innerText = status;
+            elStatus.style.backgroundColor = corStatus;
+
+            // Taxa Metabólica Basal (Harris-Benedict)
+            let bmr = 0;
+            if (sexo === "masculino") {
+                bmr = 88.36 + (13.4 * peso) + (4.8 * alturaCm) - (5.7 * idade);
+            } else {
+                bmr = 447.59 + (9.2 * peso) + (3.1 * alturaCm) - (4.3 * idade);
+            }
+
+            const tdee = bmr * atividade;
+
+            document.getElementById('calorias-basal').innerText = Math.round(bmr).toLocaleString() + " kcal";
+            document.getElementById('calorias-manter').innerText = Math.round(tdee).toLocaleString() + " kcal";
+            document.getElementById('calorias-perder').innerText = Math.round(tdee - 500).toLocaleString() + " kcal";
+        }
+
+        calcularSaude();
+    </script>
+</body>
+</html>
