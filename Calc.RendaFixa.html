@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Renda Fixa - Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'v-principal': '#00C853',
+                        'v-secundario': '#00E676',
+                        'f-principal': '#0F1115',
+                        'f-secundario': '#1C1F26',
+                        'b-texto': '#FFFFFF',
+                        'c-texto': '#B0B0B0',
+                        'c-escuro': '#2A2E36',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-f-principal text-b-texto p-4 md:p-8 font-sans min-h-screen">
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[380px,1fr] gap-8">
+        
+        <aside class="bg-f-secundario p-8 rounded-[2rem] border border-c-escuro shadow-2xl space-y-6 self-start">
+            <div class="flex items-center gap-3 border-b border-c-escuro pb-4">
+                <span class="text-2xl">⚙️</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tighter">Parâmetros</h2>
+            </div>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Valor da Aplicação (R$)</label>
+                    <input type="number" id="v_inicial" value="5000" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl text-v-principal font-black text-2xl outline-none" oninput="calc()">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Prazo (meses)</label>
+                        <input type="number" id="meses" value="12" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold text-lg" oninput="calc()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Taxa DI (% aa)</label>
+                        <input type="number" id="t_di" value="14.65" step="0.01" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold text-lg" oninput="calc()">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">Taxa SELIC (% aa)</label>
+                    <input type="number" id="t_selic" value="14.75" step="0.01" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold text-lg text-v-secundario" oninput="calc()">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">CDB (% DI)</label>
+                        <input type="number" id="p_cdb" value="105" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold" oninput="calc()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-c-texto mb-2 uppercase italic">LCI (% DI)</label>
+                        <input type="number" id="p_lci" value="102" class="w-full p-4 bg-f-principal border border-c-escuro rounded-xl font-bold" oninput="calc()">
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="space-y-6">
+            <div id="container-cards" class="grid grid-cols-1 gap-6"></div>
+        </main>
+    </div>
+
+    <script>
+        const fmt = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        function calc() {
+            const v = parseFloat(document.getElementById('v_inicial').value) || 0;
+            const m = parseInt(document.getElementById('meses').value) || 0;
+            const diAnual = (parseFloat(document.getElementById('t_di').value) / 100);
+            const selicAnual = (parseFloat(document.getElementById('t_selic').value) / 100);
+            const cdb_p = (parseFloat(document.getElementById('p_cdb').value) / 100);
+            const lci_p = (parseFloat(document.getElementById('p_lci').value) / 100);
+
+            if (v <= 0 || m <= 0) return;
+
+            const ir_rate = m <= 6 ? 0.225 : m <= 12 ? 0.20 : m <= 24 ? 0.175 : 0.15;
+            const tr_estimada = 0.0211;
+
+            // 1. POUPANÇA (Usa SELIC como base)
+            // Regra: se Selic > 8.5%, rende 0.5% am + TR. Senão rende 70% da Selic + TR.
+            let poup_aa = selicAnual > 0.085 ? 0.0617 : (selicAnual * 0.7);
+            const poup_total_aa = poup_aa + tr_estimada;
+            const r_poup_total = v * Math.pow(1 + poup_total_aa, m / 12);
+            
+            // 2. CDB
+            const taxa_cdb_aa = diAnual * cdb_p;
+            const r_cdb_bruto = v * Math.pow(1 + taxa_cdb_aa, m / 12);
+            const imposto_cdb = (r_cdb_bruto - v) * ir_rate;
+            const r_cdb_liq = r_cdb_bruto - imposto_cdb;
+
+            // 3. LCI
+            const taxa_lci_aa = diAnual * lci_p;
+            const r_lci_liq = v * Math.pow(1 + taxa_lci_aa, m / 12);
+
+            const items = [
+                { t: 'POUPANÇA', liq: r_poup_total, rend: r_poup_total - v, tag: 'ISENTO DE IR', c: 'border-orange-500' },
+                { t: 'CDB / RDB', liq: r_cdb_liq, rend: r_cdb_liq - v, tag: `IR DE ${(ir_rate*100).toFixed(1)}% (R$ ${imposto_cdb.toFixed(2)})`, c: 'border-v-principal' },
+                { t: 'LCI / LCA', liq: r_lci_liq, rend: r_lci_liq - v, tag: 'ISENTO DE IR PARA PF', c: 'border-blue-500' }
+            ];
+
+            document.getElementById('container-cards').innerHTML = items.map(i => `
+                <div class="bg-f-secundario p-8 rounded-[2rem] border-l-4 ${i.c} border border-c-escuro shadow-xl">
+                    <div class="flex justify-between items-start mb-6">
+                        <h3 class="text-2xl font-black text-b-texto tracking-tighter italic">${i.t}</h3>
+                        <span class="text-[10px] font-black bg-c-escuro px-3 py-1 rounded-full text-c-texto tracking-widest">${i.tag}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-f-principal/50 p-6 rounded-2xl border border-c-escuro">
+                            <p class="text-[10px] font-bold text-c-texto uppercase mb-1 tracking-widest">Total Líquido</p>
+                            <p class="text-4xl font-black text-v-principal tracking-tighter">${fmt(i.liq)}</p>
+                        </div>
+                        <div class="bg-f-principal/50 p-6 rounded-2xl border border-c-escuro">
+                            <p class="text-[10px] font-bold text-c-texto uppercase mb-1 tracking-widest">Rendimento Líquido</p>
+                            <p class="text-4xl font-black text-b-texto tracking-tighter">${fmt(i.rend)}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        calc();
+    </script>
+</body>
+</html>

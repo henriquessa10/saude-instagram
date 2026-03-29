@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Saúde - Dionisio Henrique PT</title>
+    <style>
+        /* PALETA DE CORES OFICIAL DIONISIO HENRIQUE */
+        :root {
+            --verde-principal: #708A56;
+            --fundo-dark: #0F1115;
+            --fundo-card: #161A1E;
+            --texto-claro: #F8FAF6;
+            --cinza-suporte: #3A3F41;
+            --whatsapp-color: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--fundo-dark);
+            color: var(--texto-claro);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--fundo-card);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 1px solid rgba(112, 138, 86, 0.2);
+        }
+
+        h1 {
+            color: var(--verde-principal);
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--verde-principal);
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--cinza-suporte);
+            background-color: #1e2329;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--verde-principal);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--verde-principal);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(112, 138, 86, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* RESULTADOS */
+        #resultado {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(112, 138, 86, 0.15);
+            border-radius: 15px;
+            border: 1px solid var(--verde-principal);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .res-item {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .res-val {
+            color: var(--verde-principal);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* SEÇÃO EDUCATIVA (IMAGEM QUE VOCÊ SALVOU) */
+        .info-composicao {
+            margin-top: 45px;
+            padding-top: 25px;
+            border-top: 1px solid var(--cinza-suporte);
+            text-align: center;
+        }
+
+        .info-composicao h2 {
+            font-size: 1.25rem;
+            color: var(--verde-principal);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .info-composicao p {
+            font-size: 0.95rem;
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .img-container {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--cinza-suporte);
+        }
+
+        .img-container img {
+            width: 100%;
+            display: block;
+        }
+
+        .btn-whatsapp {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--whatsapp-color);
+            color: white;
+            text-decoration: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            transition: transform 0.3s;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .nota-legal {
+            font-size: 0.7rem;
+            color: #777;
+            margin-top: 25px;
+            font-style: italic;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora DH PT</h1>
+    
+    <div class="input-group">
+        <label>Peso Atual (kg)</label>
+        <input type="number" id="peso" placeholder="Ex: 80" step="0.1">
+    </div>
+
+    <div class="input-group">
+        <label>Altura (cm)</label>
+        <input type="number" id="altura" placeholder="Ex: 175">
+    </div>
+
+    <div class="input-group">
+        <label>Sua Idade</label>
+        <input type="number" id="idade" placeholder="Ex: 45">
+    </div>
+
+    <div class="input-group">
+        <label>Frequência de Atividade</label>
+        <select id="atividade">
+            <option value="1.2">Sedentário (Trabalho de escritório)</option>
+            <option value="1.375">Leve (1 a 2 dias por semana)</option>
+            <option value="1.55">Moderado (3 a 5 dias por semana)</option>
+            <option value="1.725">Intenso (6 a 7 dias por semana)</option>
+        </select>
+    </div>
+
+    <button onclick="calcular()">CALCULAR MEUS DADOS</button>
+
+    <div id="resultado">
+        <div class="res-item">Seu IMC: <span id="res-imc" class="res-val"></span></div>
+        <div class="res-item">Gasto Diário: <span id="res-tmb" class="res-val"></span> <small>kcal</small></div>
+    </div>
+
+    <div class="info-composicao">
+        <h2>Por que o peso não é tudo?</h2>
+        <p>Mesmo peso, mas corpos totalmente diferentes. O segredo está na composição corporal.</p>
+        
+        <div class="img-container">
+            <img src="comparativo-peso.jpg" alt="Comparativo Composição Corporal">
+        </div>
+        
+        <p>Trocar gordura por massa muscular é o caminho para a saúde e estética.</p>
+        
+        <a href="https://wa.me/SEUNUMERO?text=Ola!%20Fiz%20o%20calculo%20na%20sua%20calculadora%20e%20quero%20transformar%20minha%20composicao%20corporal." class="btn-whatsapp">
+            QUERO TRANSFORMAR MEU CORPO
+        </a>
+        
+        <p class="nota-legal">*As informações acima são estimativas matemáticas baseadas em fórmulas. Para um plano seguro e individualizado, consulte sempre um(a) nutricionista.</p>
+    </div>
+</div>
+
+<script>
+function calcular() {
+    const peso = parseFloat(document.getElementById('peso').value);
+    const alturaCm = parseFloat(document.getElementById('altura').value);
+    const idade = parseInt(document.getElementById('idade').value);
+    const atividade = parseFloat(document.getElementById('atividade').value);
+
+    if (peso && alturaCm && idade) {
+        // Cálculo IMC
+        const alturaM = alturaCm / 100;
+        const imc = (peso / (alturaM * alturaM)).toFixed(1);
+        
+        // Cálculo TMB (Mifflin-St Jeor - Equação moderna e precisa)
+        // Usando média base masculina, pode ser refinado
+        const tmbBasal = (10 * peso) + (6.25 * alturaCm) - (5 * idade) + 5;
+        const gastoDiario = Math.round(tmbBasal * atividade);
+
+        const resDiv = document.getElementById('resultado');
+        resDiv.style.display = 'block';
+        
+        document.getElementById('res-imc').innerText = imc;
+        document.getElementById('res-tmb').innerText = gastoDiario;
+        
+        resDiv.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        alert("Por favor, preencha todos os campos para calcular.");
+    }
+}
+</script>
+
+</body>
+</html>
